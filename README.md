@@ -144,6 +144,14 @@ docker run -d \
 
 The `postgres-local` container is useful for small development and testing purposes, but it does not persist data if the container is removed. You will need to set up a more robust database solution later in the project.
 
+To start the complete stack (PostgreSQL, backend, and frontend) with Docker Compose instead, run this from the repository root:
+
+```bash
+docker compose up --build
+```
+
+The app is then available at http://localhost:5173 and the API at http://localhost:5000. Stop the services with `docker compose down`; the database volume is retained.
+
 
 ### 3. Environment variables
 
@@ -353,6 +361,8 @@ You can choose either **Path 1 (Manual deployment & CD workflow)** or **Path 2 (
       - Update your CI workflow from Task 2 to include a CD (Continuous Deployment) step.
       - Configure deployment to trigger only when a new release tag is pushed.
 
+The repository includes a release workflow that runs when a `v*` tag is pushed, builds both container images, and publishes them to GitHub Container Registry. To trigger Render deploy hooks from that workflow, add repository secrets named `RENDER_BACKEND_DEPLOY_HOOK_URL` and `RENDER_FRONTEND_DEPLOY_HOOK_URL`. The frontend image build also needs `VITE_API_URL` set to the deployed backend URL followed by `/api`. For the static-site deployment above, configure `VITE_API_URL` in the Render service settings instead.
+
 > [!TIP] 
 > Render.com provides **Blueprints**, which are YAML files that define your entire infrastructure as code (IaC). Blueprints allow you to version, review, and automate the setup of services, databases, environment variables, and more directly from your repository.  
 >  
@@ -424,6 +434,8 @@ Implement monitoring and health checks for your deployed application:
    - Set the health check path to `/api/health`.
    - Configure appropriate intervals and timeout values.
    - Render.com will automatically restart your service if health checks fail consistently.
+
+   The included `render.yaml` sets `/api/health` as the backend health check path.
 
 2. **Set Up Notifications**
    - Configure [notification settings](https://render.com/docs/notifications) in Render.com to receive alerts when services go down or health checks fail.

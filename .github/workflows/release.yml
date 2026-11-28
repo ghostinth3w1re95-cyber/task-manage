@@ -48,8 +48,11 @@ jobs:
             ghcr.io/${{ github.repository_owner }}/task-manage-frontend:latest
 
       - name: Trigger Render deployments
-        if: ${{ secrets.RENDER_BACKEND_DEPLOY_HOOK_URL != '' && secrets.RENDER_FRONTEND_DEPLOY_HOOK_URL != '' }}
+        if: ${{ env.RENDER_BACKEND_DEPLOY_HOOK_URL != '' && env.RENDER_FRONTEND_DEPLOY_HOOK_URL != '' }}
+        env:
+          RENDER_BACKEND_DEPLOY_HOOK_URL: ${{ secrets.RENDER_BACKEND_DEPLOY_HOOK_URL }}
+          RENDER_FRONTEND_DEPLOY_HOOK_URL: ${{ secrets.RENDER_FRONTEND_DEPLOY_HOOK_URL }}
         shell: bash
         run: |
-          curl --fail --retry 3 --request POST "${{ secrets.RENDER_BACKEND_DEPLOY_HOOK_URL }}"
-          curl --fail --retry 3 --request POST "${{ secrets.RENDER_FRONTEND_DEPLOY_HOOK_URL }}"
+          curl --fail --retry 3 --request POST "$RENDER_BACKEND_DEPLOY_HOOK_URL"
+          curl --fail --retry 3 --request POST "$RENDER_FRONTEND_DEPLOY_HOOK_URL"
