@@ -325,7 +325,7 @@ You can choose either **Path 1 (Manual deployment & CD workflow)** or **Path 2 (
    2. **Backend** 
       - Create Web Service for the backend
          - Root directory: `backend`
-         - Build command: `npm install && npm run build`
+         - Build command: `npm install --include=dev && npm run build`
          - Start command: `npm start`
          - Set the environment variables:
          ```
@@ -349,7 +349,7 @@ You can choose either **Path 1 (Manual deployment & CD workflow)** or **Path 2 (
    3. **Frontend**
       - Create Static site for the frontend
          - Root Directory: `frontend`
-         - Build Command: `npm install && npm run build`
+         - Build Command: `npm install --include=dev && npm run build`
          - Publish Directory: `dist`
          - Set the environment variables
          ```
