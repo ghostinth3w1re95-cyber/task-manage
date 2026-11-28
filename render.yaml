@@ -7,6 +7,7 @@ services:
   - type: web
     name: task-management-backend
     runtime: node
+    autoDeployTrigger: 'off'
     rootDir: backend
     buildCommand: npm install && npm run build
     startCommand: npm start
@@ -32,6 +33,7 @@ services:
   - type: web
     name: task-management-frontend
     runtime: static
+    autoDeployTrigger: 'off'
     rootDir: frontend
     buildCommand: npm install && npm run build
     staticPublishPath: dist

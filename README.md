@@ -363,6 +363,33 @@ You can choose either **Path 1 (Manual deployment & CD workflow)** or **Path 2 (
 
 The repository includes a release workflow that runs when a `v*` tag is pushed, builds both container images, and publishes them to GitHub Container Registry. To trigger Render deploy hooks from that workflow, add repository secrets named `RENDER_BACKEND_DEPLOY_HOOK_URL` and `RENDER_FRONTEND_DEPLOY_HOOK_URL`. The frontend image build also needs `VITE_API_URL` set to the deployed backend URL followed by `/api`. For the static-site deployment above, configure `VITE_API_URL` in the Render service settings instead.
 
+#### One-time Render setup (Path 1 / Blueprint)
+
+The included `render.yaml` describes the PostgreSQL database, Node.js backend, and static frontend. It disables Git-based auto-deploys so the release workflow controls deployments.
+
+1. Sign in to Render and choose **New → Blueprint**.
+2. Connect the GitHub account if asked, select `ghostinth3w1re95-cyber/task-manage`, and choose the `main` branch.
+3. Review the services from `render.yaml` and apply the Blueprint. Choose an available database plan if Render asks.
+4. Open the backend service in Render and set `FRONTEND_URL` to the frontend's HTTPS origin (no trailing `/`). Keep `DATABASE_URL` linked to the Blueprint database. Leave `DB_SYNC=true` for the first successful schema setup.
+5. Open the frontend service and set `VITE_API_URL` to the backend URL followed by `/api`, for example `https://task-management-backend.onrender.com/api`. Because auto-deploy is disabled, use **Manual Deploy → Deploy latest commit** for both services after setting these values. Confirm the backend logs show `Database connection established successfully.` and `Database schema applied.`
+6. Confirm `https://<backend-host>/api/health` returns a successful response and open the frontend URL to check the app.
+7. In each Render service's **Settings**, create a **Deploy Hook**. In the GitHub repository, open **Settings → Secrets and variables → Actions → New repository secret** and add:
+   - `RENDER_BACKEND_DEPLOY_HOOK_URL` — backend service's deploy hook URL.
+   - `RENDER_FRONTEND_DEPLOY_HOOK_URL` — frontend service's deploy hook URL.
+   - `VITE_API_URL` — backend URL ending in `/api` (needed when the release workflow builds the frontend container image).
+8. After adding the secrets, create a release tag from `main` to deploy:
+
+   ```bash
+   git checkout main
+   git pull origin main
+   git tag v1.0.0
+   git push origin v1.0.0
+   ```
+
+   The release workflow first lints, tests, builds, and audits dependencies. It only publishes the images and triggers the Render hooks if those checks pass. Use a new version tag (for example `v1.0.1`) for each later release.
+
+For **Path 2** (Render services that deploy the GHCR images), create Docker-based Render services using the published `task-manage-backend` and `task-manage-frontend` images instead of the Node/static services in `render.yaml`. Make the GHCR packages public or configure Render with credentials that can read them. Set the backend runtime environment variables from the Path 1 list and set the frontend image's build-time `VITE_API_URL` GitHub secret before creating a release tag.
+
 > [!TIP] 
 > Render.com provides **Blueprints**, which are YAML files that define your entire infrastructure as code (IaC). Blueprints allow you to version, review, and automate the setup of services, databases, environment variables, and more directly from your repository.  
 >  
@@ -440,6 +467,8 @@ Implement monitoring and health checks for your deployed application:
 2. **Set Up Notifications**
    - Configure [notification settings](https://render.com/docs/notifications) in Render.com to receive alerts when services go down or health checks fail.
    - Add email or Slack notifications for deployment failures and service health issues.
+
+   To set this up, open your Render workspace's **Integrations → Notifications** page. Choose **Email** and/or connect **Slack** under notification destinations, then set **Default Service Notifications** to **Only failure notifications** (or **All notifications** if successful deploy notices are also wanted). Confirm each service uses the workspace defaults or enable notifications for it individually. Render manages health-check timing; it checks running web services every few seconds and restarts an instance after sustained failures.
 
 ## Deliveries & Submission
 
