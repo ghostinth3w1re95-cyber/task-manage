@@ -372,12 +372,13 @@ The included `render.yaml` describes the PostgreSQL database, Node.js backend, a
 3. Review the services from `render.yaml` and apply the Blueprint. Choose an available database plan if Render asks.
 4. Open the backend service in Render and set `FRONTEND_URL` to the frontend's HTTPS origin (no trailing `/`). Keep `DATABASE_URL` linked to the Blueprint database. Leave `DB_SYNC=true` for the first successful schema setup.
 5. Open the frontend service and set `VITE_API_URL` to the backend URL followed by `/api`, for example `https://task-management-backend.onrender.com/api`. Because auto-deploy is disabled, use **Manual Deploy → Deploy latest commit** for both services after setting these values. Confirm the backend logs show `Database connection established successfully.` and `Database schema applied.`
-6. Confirm `https://<backend-host>/api/health` returns a successful response and open the frontend URL to check the app.
-7. In each Render service's **Settings**, create a **Deploy Hook**. In the GitHub repository, open **Settings → Secrets and variables → Actions → New repository secret** and add:
+6. After the schema has been applied successfully, set the backend's `DB_SYNC` to `false` and manually deploy the backend once more.
+7. Confirm `https://<backend-host>/api/health` returns a successful response and open the frontend URL to check the app.
+8. In each Render service's **Settings**, create a **Deploy Hook**. In the GitHub repository, open **Settings → Secrets and variables → Actions → New repository secret** and add:
    - `RENDER_BACKEND_DEPLOY_HOOK_URL` — backend service's deploy hook URL.
    - `RENDER_FRONTEND_DEPLOY_HOOK_URL` — frontend service's deploy hook URL.
    - `VITE_API_URL` — backend URL ending in `/api` (needed when the release workflow builds the frontend container image).
-8. After adding the secrets, create a release tag from `main` to deploy:
+9. After adding the secrets, create a release tag from `main` to deploy:
 
    ```bash
    git checkout main
