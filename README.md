@@ -367,6 +367,8 @@ The repository includes a release workflow that runs when a `v*` tag is pushed, 
 
 The included `render.yaml` describes the PostgreSQL database, Node.js backend, and static frontend. It disables Git-based auto-deploys so the release workflow controls deployments.
 
+Render's Blueprint is the configuration/provisioning method; the selected resource plans determine whether anything is billed. This Blueprint requests the Free plan for the backend and database, and the frontend is a static site. Review Render's resource summary before applying and stop if it shows a paid plan. Render's Free Postgres database expires 30 days after creation, so do not use it for data that must be kept beyond the course deployment.
+
 1. Sign in to Render and choose **New → Blueprint**.
 2. Connect the GitHub account if asked, select `ghostinth3w1re95-cyber/task-manage`, and choose the `main` branch.
 3. Review the services from `render.yaml` and apply the Blueprint. Choose an available database plan if Render asks.
